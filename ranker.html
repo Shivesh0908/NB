@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top 11 Employees Voting Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Voting Section */
+        .voter-id-section {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .voter-id-section input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .voter-id-section input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .voter-status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .voter-status.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .voter-status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .voting-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .employee-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .employee-card:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .employee-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+        }
+
+        .employee-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .employee-card h3 {
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .employee-card p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .rank-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .selected-team {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .selected-team h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .selected-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 50px;
+        }
+
+        .selected-item {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .selected-item .rank {
+            background: #667eea;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .selected-item .remove {
+            color: #ff4444;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Dream11 Style Results */
+        .dream11-results {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border-radius: 20px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .results-title {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .results-subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .leaderboard {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .leaderboard::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .leaderboard::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .leaderboard::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        .player-row {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .player-row:hover {
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .player-row.top3 {
+            border: 2px solid #ffd700;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 193, 7, 0.2));
+        }
+
+        .rank-badge-dream11 {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .rank-1 {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .rank-2 {
+            background: linear-gradient(135deg, #c0c0c0, #e5e5e5);
+            color: #000;
+            box-shadow: 0 0 20px rgba(192, 192, 192, 0.5);
+        }
+
+        .rank-3 {
+            background: linear-gradient(135deg, #cd7f32, #daa520);
+            color: #000;
+            box-shadow: 0 0 20px rgba(205, 127, 50, 0.5);
+        }
+
+        .rank-normal {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .player-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .player-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-dept {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.95em;
+        }
+
+        .player-stats {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .points {
+            font-size: 2.2em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00ff88, #00cc6a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: block;
+            line-height: 1;
+        }
+
+        .vote-count {
+            font-size: 1em;
+            color: rgba(255, 255, 255, 0.8);
+            margin-top: 5px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00cc6a);
+            border-radius: 3px;
+            transition: width 0.8s ease;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2em;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .voting-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .player-row {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+
+            .player-stats {
+                text-align: center;
+                width: 100%;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏆 Top 11 Employees Voting</h1>
+            <p>Select your top 11 employees in order of preference</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('vote')">Vote</button>
+            <button class="tab-btn" onclick="switchTab('results')">Live Results</button>
+        </div>
+
+        <div class="content">
+            <!-- Voting Tab -->
+            <div id="vote-tab" class="tab-content active">
+                <div class="voter-id-section">
+                    <h3>Enter Your Employee ID</h3>
+                    <input type="text" id="voter-id" placeholder="e.g., NBTS28605" onchange="checkVoterStatus()">
+                    <div id="voter-status"></div>
+                </div>
+
+                <div class="selected-team">
+                    <h3>Your Selected Team (Select 11 in order of preference)</h3>
+                    <div class="selected-list" id="selected-list">
+                        <p style="color: #999;">Enter your Employee ID above, then click employees below to add them</p>
+                    </div>
+                </div>
+
+                <div class="voting-grid" id="voting-grid">
+                    <!-- Employee cards will be populated by JavaScript -->
+                </div>
+
+                <button class="submit-btn" id="submit-btn" onclick="submitVote()" disabled>
+                    Submit Your Vote
+                </button>
+            </div>
+
+            <!-- Dream11 Style Results Tab -->
+            <div id="results-tab" class="tab-content">
+                <div class="dream11-results">
+                    <div class="results-header">
+                        <div class="results-title">🏆 LIVE LEADERBOARD</div>
+                        <div class="results-subtitle">Real-time Top 11 Rankings</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-number" id="total-votes">0</span>
+                            <div class="stat-label">Total Votes</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="unique-voters">0</span>
+                            <div class="stat-label">Voters</div>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-number" id="remaining-voters">200</span>
+                            <div class="stat-label">Remaining</div>
+                        </div>
+                    </div>
+
+                    <div class="leaderboard" id="leaderboard">
+                        <div class="loading">Loading live rankings...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        console.log("🔥 Employee Voting Platform Loaded");
+
+        // Firebase imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import {
+            getDatabase,
+            ref,
+            set,
+            get,
+            onValue
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyCyYc10D_WIKmgHNPCql3-h2vy3huc8WqQ",
+            authDomain: "nobroker---launch-nri.firebaseapp.com",
+            databaseURL: "https://nobroker---launch-nri-default-rtdb.firebaseio.com",
+            projectId: "nobroker---launch-nri",
+            storageBucket: "nobroker---launch-nri.appspot.com",
+            messagingSenderId: "57567137428",
+            appId: "1:57567137428:web:b1c4cd710eb1bdb9d7ae81",
+            measurementId: "G-FT11N2P4SS"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Employee Data (Fixed first employee name)
+        const employees = [
+            { id: 1, name: "John Smith", department: "Engineering" },
+            { id: 2, name: "Sarah Johnson", department: "Marketing" },
+            { id: 3, name: "Michael Chen", department: "Sales" },
+            { id: 4, name: "Emily Davis", department: "HR" },
+            { id: 5, name: "Robert Wilson", department: "Finance" },
+            { id: 6, name: "Jessica Brown", department: "Engineering" },
+            { id: 7, name: "David Martinez", department: "Operations" },
+            { id: 8, name: "Amanda Taylor", department: "Marketing" },
+            { id: 9, name: "James Anderson", department: "Sales" },
+            { id: 10, name: "Lisa Thomas", department: "Engineering" },
+            { id: 11, name: "Christopher Lee", department: "IT" },
+            { id: 12, name: "Michelle White", department: "HR" },
+            { id: 13, name: "Daniel Harris", department: "Finance" },
+            { id: 14, name: "Jennifer Clark", department: "Operations" },
+            { id: 15, name: "Matthew Lewis", department: "Marketing" },
+            { id: 16, name: "Ashley Robinson", department: "Sales" },
+            { id: 17, name: "Joshua Walker", department: "Engineering" },
+            { id: 18, name: "Stephanie Hall", department: "IT" },
+            { id: 19, name: "Andrew Allen", department: "HR" },
+            { id: 20, name: "Nicole Young", department: "Finance" }
+        ];
+
+        // Global State
+        window.employees = employees;
+        window.selectedEmployees = [];
+        window.currentVoterId = "";
+        window.hasVoted = false;
+
+        // Tab switching
+        window.switchTab = function(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            if (tabName === 'results') {
+                loadLiveResults();
+            }
+        };
+
+        // Initialize
+        document.addEventListener("DOMContentLoaded", () => {
+            renderEmployeeGrid();
+            loadLiveResults(); // Auto-load results
+        });
+
+        // Render Employee Grid
+        function renderEmployeeGrid() {
+            const grid = document.getElementById("voting-grid");
+            grid.innerHTML = "";
+            employees.forEach(emp => {
+                const card = document.createElement("div");
+                card.className = "employee-card disabled";
+                card.innerHTML = `
+                    <h3>${emp.name}</h3>
+                    <p>${emp.department}</p>
+                `;
+                card.onclick = () => toggleEmployee(emp);
+                grid.appendChild(card);
+            });
+        }
+
+        // Voter Status Check
+        window.checkVoterStatus = async function() {
+            const voterId = document.getElementById("voter-id").value.trim();
+            const status = document.getElementById("voter-status");
+
+            if (!voterId) {
+                status.innerHTML = "";
+                disableVoting();
+                return;
+            }
+
+            window.currentVoterId = voterId;
+            const snap = await get(ref(database, `votes/${voterId}`));
+
+            if (snap.exists()) {
+                status.innerHTML = "⚠️ You have already voted";
+                window.hasVoted = true;
+                disableVoting();
+            } else {
+                status.innerHTML = "✅ Ready to vote";
+                window.hasVoted = false;
+                enableVoting();
+            }
+        };
+
+        // Enable/Disable Voting
+        function enableVoting() {
+            document.querySelectorAll(".employee-card").forEach(c => c.classList.remove("disabled"));
+        }
+
+        function disableVoting() {
+            document.querySelectorAll(".employee-card").forEach(c => c.classList.add("disabled"));
+            window.selectedEmployees = [];
+            updateSelectedList();
+        }
+
+        // Toggle Employee Selection
+        function toggleEmployee(emp) {
+            if (window.hasVoted || !window.currentVoterId) return;
+
+            const index = window.selectedEmployees.findIndex(e => e.id === emp.id);
+
+            if (index > -1) {
+                window.selectedEmployees.splice(index, 1);
+            } else {
+                if (window.selectedEmployees.length >= 11) {
+                    alert("Only 11 employees allowed");
+                    return;
+                }
+                window.selectedEmployees.push(emp);
+            }
+
+            updateSelectedList();
+            updateEmployeeCards();
+        }
+
+        // Update UI
+        function updateSelectedList() {
+            const list = document.getElementById("selected-list");
+            list.innerHTML = window.selectedEmployees.length === 0
+                ? "<p style='color: #999;'>Enter your Employee ID above, then click employees below to add them</p>"
+                : window.selectedEmployees
+                    .map((e, i) => `<div class="selected-item">
+                        <div class="rank">${i + 1}</div>
+                        ${e.name} <span class="remove" onclick="removeSelection(${e.id})">&times;</span>
+                    </div>`)
+                    .join("");
+
+            document.getElementById("submit-btn").disabled =
+                window.selectedEmployees.length !== 11 || !window.currentVoterId || window.hasVoted;
+        }
+
+        function removeSelection(empId) {
+            const index = window.selectedEmployees.findIndex(e => e.id === empId);
+            if (index > -1) {
+                window.selectedEmployees.splice(index, 1);
+                updateSelectedList();
+                updateEmployeeCards();
+            }
+        }
+
+        function updateEmployeeCards() {
+            document.querySelectorAll(".employee-card").forEach((card, i) => {
+                const emp = employees[i];
+                const idx = window.selectedEmployees.findIndex(e => e.id === emp.id);
+                card.classList.toggle("selected", idx > -1);
+            });
+        }
+
+        // Submit Vote
+        window.submitVote = async function() {
+            if (window.selectedEmployees.length !== 11) {
+                alert("Select exactly 11 employees");
+                return;
+            }
+
+            try {
+                await set(ref(database, `votes/${window.currentVoterId}`), {
+                    voterId: window.currentVoterId,
+                    selections: window.selectedEmployees,
+                    timestamp: Date.now()
+                });
+                alert("✅ Vote submitted successfully!");
+                window.hasVoted = true;
+                disableVoting();
+                loadLiveResults(); // Refresh leaderboard
+            } catch (error) {
+                alert("Error submitting vote: " + error.message);
+            }
+        };
+
+        // Live Results
+        window.loadLiveResults = function() {
+            const leaderboardRef = ref(database, 'votes');
+            onValue(leaderboardRef, (snapshot) => {
+                const votes = snapshot.val() || {};
+                const results = calculateLeaderboard(votes);
+                renderLeaderboard(results);
+            });
+        };
+
+        function calculateLeaderboard(votes) {
+            const voteCount = {};
+            
+            // Count points for each employee (1st place = 11 pts, 2nd = 10 pts, ..., 11th = 1 pt)
+            Object.values(votes).forEach(vote => {
+                vote.selections.forEach((emp, rank) => {
+                    const points = 11 - rank;
+                    voteCount[emp.id] = (voteCount[emp.id] || 0) + points;
+                });
+            });
+
+            // Convert to leaderboard format
+            const leaderboard = Object.entries(voteCount)
+                .map(([empId, points]) => {
+                    const emp = employees.find(e => e.id == empId);
+                    return {
+                        ...emp,
+                        points: points,
+                        voteCount: Object.values(votes).filter(v => 
+                            v.selections.some(s => s.id == empId)
+                        ).length
+                    };
+                })
+                .sort((a, b) => b.points - a.points)
+                .slice(0, 20);
+
+            return leaderboard;
+        }
+
+        function renderLeaderboard(leaderboard) {
+            const container = document.getElementById('leaderboard');
+            const totalVotes = Object.keys(leaderboard).length || 0;
+            
+            // Update stats
+            document.getElementById('total-votes').textContent = Object.keys(leaderboard).length || 0;
+            document.getElementById('unique-voters').textContent = totalVotes;
+            document.getElementById('remaining-voters').textContent = Math.max(0, 200 - totalVotes);
+
+            if (leaderboard.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>⏳ No votes yet</h3><p>Be the first to vote and see live rankings!</p></div>';
+                return;
+            }
+
+            container.innerHTML = leaderboard.map((player, index) => {
+                const rankClass = index < 3 ? `rank-${index + 1}` : 'rank-normal';
+                const maxPoints = Math.max(...leaderboard.map(p => p.points));
+                const progress = maxPoints > 0 ? (player.points / maxPoints) * 100 : 0;
+
+                return `
+                    <div class="player-row ${index < 3 ? 'top3' : ''}">
+                        <div class="rank-badge-dream11 ${rankClass}">
+                            ${index + 1}
+                        </div>
+                        <div class="player-info">
+                            <div class="player-name">${player.name}</div>
+                            <div class="player-dept">${player.department}</div>
+                            ${index < 10 ? `
+                                <div class="progress-container">
+                                    <div class="progress-bar" style="width: ${progress}%"></div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="player-stats">
+                            <div class="points">${player.points}</div>
+                            <div class="vote-count">${player.voteCount} votes</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
